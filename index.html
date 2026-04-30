@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лабораторная работа: RC-фильтры</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f7fa; color: #333; line-height: 1.6; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; background: #fff; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); overflow: hidden; }
+        header { background: #2c3e50; color: white; padding: 20px 30px; text-align: center; }
+        h1 { font-size: 1.8rem; margin-bottom: 5px; }
+        .subtitle { font-size: 0.95rem; opacity: 0.85; }
+        .tabs { display: flex; background: #ecf0f1; border-bottom: 1px solid #ccc; }
+        .tab { flex: 1; text-align: center; padding: 14px 10px; cursor: pointer; font-weight: 600; transition: background 0.2s; background: #dfe6e9; border-right: 1px solid #ccc; color: #2c3e50; }
+        .tab:last-child { border-right: none; }
+        .tab.active { background: #fff; color: #2c3e50; border-bottom: 3px solid #3498db; }
+        .content { padding: 25px 30px; }
+        .step-list { background: #f8f9fa; padding: 20px 25px; border-radius: 8px; margin-bottom: 25px; border-left: 5px solid #3498db; }
+        .step-list h3 { margin-bottom: 12px; color: #2c3e50; }
+        .step-list ol { margin-left: 20px; }
+        .step-list li { margin-bottom: 8px; }
+        .control-panel { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; background: #f0f4f8; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .control-group { display: flex; flex-direction: column; gap: 6px; min-width: 140px; }
+        label { font-weight: 600; font-size: 0.9rem; color: #2c3e50; }
+        input[type="number"], select { padding: 8px 10px; border: 1px solid #b0c4de; border-radius: 6px; font-size: 1rem; background: #fff; width: 130px; }
+        button { padding: 10px 18px; background: #3498db; color: white; border: none; border-radius: 6px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: background 0.2s; margin: 5px 5px 0 0; }
+        button:hover { background: #2980b9; }
+        button.secondary { background: #95a5a6; }
+        button.secondary:hover { background: #7f8c8d; }
+        .meter { display: flex; gap: 25px; background: #e8f0fe; padding: 15px 20px; border-radius: 8px; align-items: center; flex-wrap: wrap; }
+        .meter span { font-weight: bold; color: #2c3e50; min-width: 150px; }
+        .meter .value { font-size: 1.3rem; background: #fff; padding: 4px 12px; border-radius: 5px; border: 1px solid #b0c4de; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 6px rgba(0,0,0,0.05); }
+        th { background: #34495e; color: white; padding: 10px; text-align: center; font-size: 0.9rem; }
+        td { padding: 8px; text-align: center; border-bottom: 1px solid #ddd; }
+        td input { width: 80px; padding: 5px; text-align: center; border: 1px solid #ccc; border-radius: 4px; }
+        .graph-guide { background: #eef6fb; padding: 20px 25px; border-radius: 8px; margin-top: 25px; border-left: 5px solid #2ecc71; }
+        .graph-guide h3 { color: #1e6f5c; margin-bottom: 10px; }
+        .graph-guide ul { margin-left: 20px; }
+        .graph-guide li { margin-bottom: 6px; }
+        .theory-note { background: #fff9e6; padding: 12px 18px; border-radius: 8px; margin: 20px 0; border-left: 5px solid #f39c12; font-size: 0.9rem; }
+        hr { margin: 25px 0; border: none; border-top: 1px solid #ddd; }
+        @media (max-width: 700px) { .control-panel { flex-direction: column; align-items: flex-start; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>Лабораторная работа: RC-фильтры</h1>
+        <div class="subtitle">Изучение фильтров низких, высоких частот и полосового фильтра</div>
+    </header>
+
+    <div class="tabs">
+        <div class="tab active" data-filter="low">ФНЧ (низких частот)</div>
+        <div class="tab" data-filter="high">ФВЧ (высоких частот)</div>
+        <div class="tab" data-filter="band">ПФ (полосовой)</div>
+    </div>
+
+    <div class="content">
+        <!-- Порядок действий -->
+        <div class="step-list">
+            <h3>📋 Порядок выполнения работы</h3>
+            <ol>
+                <li>Выберите тип фильтра с помощью вкладок выше.</li>
+                <li>Установите частоту сигнала (от 10 Гц до 100 кГц) с помощью поля ввода или ползунка.</li>
+                <li>Запишите показания виртуального мультиметра: <b>U<sub>вх</sub> = 5.00 В</b>, а также <b>U<sub>вых</sub></b> и <b>сдвиг фазы φ</b>, которые отображаются на панели.</li>
+                <li>Вычислите коэффициент передачи <b>K = U<sub>вых</sub> / U<sub>вх</sub></b> (округлите до трёх знаков после запятой).</li>
+                <li>Нажмите «Записать измерение» – в таблицу добавится строка. <b>Вручную введите</b> рассчитанное значение K и скопируйте значение фазы φ в соответствующие ячейки.</li>
+                <li>Повторите измерения для 8–12 частот, охватывая область частоты среза (ориентировочно 1.6 кГц для ФНЧ/ФВЧ, а для ПФ – от 1.6 кГц до 16 кГц).</li>
+                <li>Перенесите заполненную таблицу в тетрадь. По этим данным <b>самостоятельно постройте графики</b> АЧХ (K от f) и ФЧХ (φ от f) на миллиметровке или в клетку (рекомендации ниже).</li>
+                <li>Определите по графику АЧХ частоту среза f<sub>с</sub> (значение f, при котором K ≈ 0.707).</li>
+            </ol>
+        </div>
+
+        <div class="theory-note">
+            <strong>💡 Напоминание:</strong> Частота среза f<sub>с</sub> = 1/(2πRC). Для ФНЧ и ФВЧ R=1 кОм, C=100 нФ → f<sub>с</sub> ≈ 1592 Гц. Для полосового фильтра: ФВЧ (100 нФ, 1 кОм) + ФНЧ (10 нФ, 1 кОм) → полоса примерно от 1.6 кГц до 15.9 кГц.
+        </div>
+
+        <!-- Панель управления -->
+        <div class="control-panel">
+            <div class="control-group">
+                <label for="freqInput">Частота, Гц</label>
+                <input type="number" id="freqInput" min="10" max="100000" value="1000" step="1">
+            </div>
+            <div class="control-group">
+                <label>Быстрая установка</label>
+                <input type="range" id="freqSlider" min="10" max="100000" value="1000" step="10" style="width:180px;">
+            </div>
+            <div class="meter">
+                <span>U<sub>вх</sub> = <span class="value">5.00 В</span></span>
+                <span>U<sub>вых</sub> = <span class="value" id="uOutDisplay">3.54 В</span></span>
+                <span>φ = <span class="value" id="phaseDisplay">-45.0°</span></span>
+            </div>
+        </div>
+        <button id="addRowBtn">➕ Записать измерение</button>
+        <button id="clearTableBtn" class="secondary">🧹 Очистить таблицу</button>
+
+        <!-- Таблица -->
+        <table id="dataTable">
+            <thead>
+                <tr>
+                    <th>f, Гц</th>
+                    <th>U<sub>вх</sub>, В</th>
+                    <th>U<sub>вых</sub>, В</th>
+                    <th>K (ввести вручную)</th>
+                    <th>φ, град (ввести)</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+
+        <!-- Руководство по построению графиков в тетради -->
+        <div class="graph-guide">
+            <h3>📐 Как построить графики в тетради</h3>
+            <ul>
+                <li><strong>АЧХ (K от f):</strong> По горизонтали — частота <b>f</b> (логарифмический масштаб: 10, 100, 1000, 10000 Гц). По вертикали — <b>K</b> от 0 до 1 (шаг 0.1). Отметьте точки из таблицы, соедините плавной линией. Проведите горизонтальную линию K = 0.707 — по пересечению с графиком найдите частоту среза.</li>
+                <li><strong>ФЧХ (φ от f):</strong> По горизонтали — частота <b>f</b> (такой же логарифмический масштаб). По вертикали — <b>φ</b> в градусах (от -90° до +90°). Отметьте экспериментальные точки и проведите кривую.</li>
+                <li>Используйте <b>миллиметровую бумагу</b> или тетрадный лист в клетку (задайте удобный масштаб). Обязательно подпишите оси и укажите тип фильтра.</li>
+                <li>Примерный вид характеристик можно сравнить с рис. 13 и рис. 14 из теоретической части работы.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const params = {
+            low: { R: 1000, C: 100e-9, type: 'low' },
+            high: { R: 1000, C: 100e-9, type: 'high' },
+            band: { R1: 1000, C1: 100e-9, R2: 1000, C2: 10e-9, type: 'band' }
+        };
+        let currentFilter = 'low';
+
+        const tabs = document.querySelectorAll('.tab');
+        const freqInput = document.getElementById('freqInput');
+        const freqSlider = document.getElementById('freqSlider');
+        const uOutDisplay = document.getElementById('uOutDisplay');
+        const phaseDisplay = document.getElementById('phaseDisplay');
+        const tableBody = document.getElementById('tableBody');
+        const addRowBtn = document.getElementById('addRowBtn');
+        const clearTableBtn = document.getElementById('clearTableBtn');
+
+        function calcFilter(freq, type) {
+            const f = parseFloat(freq);
+            if (isNaN(f) || f <= 0) return { uOut: 0, phase: 0 };
+            const Uin = 5.0;
+            if (type === 'low') {
+                const { R, C } = params.low;
+                const omega = 2 * Math.PI * f;
+                const tau = R * C;
+                const K = 1 / Math.sqrt(1 + Math.pow(omega * tau, 2));
+                const phiRad = -Math.atan(omega * tau);
+                return { uOut: Uin * K, phase: phiRad * 180 / Math.PI };
+            } else if (type === 'high') {
+                const { R, C } = params.high;
+                const omega = 2 * Math.PI * f;
+                const tau = R * C;
+                const K = 1 / Math.sqrt(1 + Math.pow(1/(omega * tau), 2));
+                const phiRad = Math.atan(1/(omega * tau));
+                return { uOut: Uin * K, phase: phiRad * 180 / Math.PI };
+            } else if (type === 'band') {
+                const { R1, C1, R2, C2 } = params.band;
+                const omega = 2 * Math.PI * f;
+                const tau1 = R1 * C1;
+                const tau2 = R2 * C2;
+                const K_hp = 1 / Math.sqrt(1 + Math.pow(1/(omega * tau1), 2));
+                const K_lp = 1 / Math.sqrt(1 + Math.pow(omega * tau2, 2));
+                const K = K_hp * K_lp;
+                const phi_hp = Math.atan(1/(omega * tau1));
+                const phi_lp = -Math.atan(omega * tau2);
+                const phiRad = phi_hp + phi_lp;
+                return { uOut: Uin * K, phase: phiRad * 180 / Math.PI };
+            }
+        }
+
+        function updateDisplay() {
+            const freq = freqInput.value;
+            const res = calcFilter(freq, currentFilter);
+            uOutDisplay.textContent = res.uOut.toFixed(3) + ' В';
+            phaseDisplay.textContent = res.phase.toFixed(1) + '°';
+        }
+
+        freqInput.addEventListener('input', function() {
+            let val = parseFloat(this.value);
+            if (isNaN(val)) val = 1000;
+            freqSlider.value = Math.min(100000, Math.max(10, val));
+            updateDisplay();
+        });
+        freqSlider.addEventListener('input', function() {
+            freqInput.value = this.value;
+            updateDisplay();
+        });
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                tabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                currentFilter = this.dataset.filter;
+                updateDisplay();
+            });
+        });
+
+        addRowBtn.addEventListener('click', function() {
+            const freq = parseFloat(freqInput.value);
+            if (isNaN(freq) || freq < 10 || freq > 100000) {
+                alert('Введите корректную частоту (10 – 100000 Гц).');
+                return;
+            }
+            const res = calcFilter(freq, currentFilter);
+            const uOut = res.uOut;
+            const phaseVal = res.phase;
+
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${freq}</td>
+                <td>5.00</td>
+                <td>${uOut.toFixed(3)}</td>
+                <td><input type="number" step="0.001" min="0" max="1" placeholder="K" class="kInput"></td>
+                <td><input type="number" step="0.1" placeholder="φ" class="phiInput"></td>
+            `;
+            tableBody.appendChild(row);
+            row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+
+        clearTableBtn.addEventListener('click', function() {
+            tableBody.innerHTML = '';
+        });
+
+        updateDisplay();
+    })();
+</script>
+</body>
+</html>
